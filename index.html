@@ -94,6 +94,69 @@
     document.getElementById('heroTitle').textContent = `اهلا بيكي يا ${name} ✨`;
     const letterHref = dataParam ? `letter.html?data=${encodeURIComponent(dataParam)}` : 'letter.html';
     document.getElementById('openLetter').href = letterHref;
-  </script>
+  
+  (function () {
+    const DATA_STORAGE_KEY = 'sky_custom_data_b64';
+    const params = new URLSearchParams(window.location.search);
+    let dataParam = params.get('data') || '';
+
+    if (dataParam) {
+      try { localStorage.setItem(DATA_STORAGE_KEY, dataParam); } catch (_) {}
+    } else {
+      try { dataParam = localStorage.getItem(DATA_STORAGE_KEY) || ''; } catch (_) {}
+    }
+
+    if (!dataParam) return;
+
+    let customName = '';
+    try {
+      const b64 = dataParam.replace(/-/g, '+').replace(/_/g, '/');
+      const padded = b64 + '='.repeat((4 - (b64.length % 4)) % 4);
+      const parsed = JSON.parse(decodeURIComponent(escape(atob(padded))));
+      if (parsed && typeof parsed.name === 'string') {
+        customName = parsed.name.trim();
+      }
+    } catch (_) {}
+
+    if (!customName) return;
+
+    const nameRegex = /بسمل[هة]/g;
+
+    function replaceInTextNodes(root) {
+      if (!root) return;
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+      let node;
+      while ((node = walker.nextNode())) {
+        const parentTag = node.parentElement && node.parentElement.tagName;
+        if (parentTag === 'SCRIPT' || parentTag === 'STYLE') continue;
+        if (nameRegex.test(node.nodeValue)) {
+          node.nodeValue = node.nodeValue.replace(nameRegex, customName);
+        }
+      }
+    }
+
+    // استبدال في العنوان والنصوص الظاهرة
+    document.title = document.title.replace(nameRegex, customName);
+    replaceInTextNodes(document.body);
+
+    // استبدال في الـ placeholders و aria-label لو موجودة
+    document.querySelectorAll('[placeholder]').forEach((el) => {
+      el.placeholder = el.placeholder.replace(nameRegex, customName);
+    });
+    document.querySelectorAll('[aria-label]').forEach((el) => {
+      el.setAttribute('aria-label', el.getAttribute('aria-label').replace(nameRegex, customName));
+    });
+
+    // تمرير data تلقائيًا على أي لينك داخلي نفس الدومين
+    const encodedData = encodeURIComponent(dataParam);
+    document.querySelectorAll('a[href]').forEach((a) => {
+      const href = a.getAttribute('href');
+      if (!href || href.startsWith('#') || href.startsWith('http') || href.startsWith('mailto:')) return;
+      if (href.includes('data=')) return;
+      a.setAttribute('href', href + (href.includes('?') ? '&' : '?') + 'data=' + encodedData);
+    });
+  })();
+</script>
+
 </body>
 </html>

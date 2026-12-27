@@ -34,10 +34,17 @@
     .btn {
       padding: 11px 18px; border-radius: 999px; border: 2px dotted #ff9db8;
       background: rgba(255, 227, 222, 0.16); color: #fff; font-weight: 800; cursor: pointer;
+      text-decoration: none; text-align: center; display: inline-block;
     }
     .out-link {
       word-break: break-all; padding: 10px 12px; border-radius: 12px;
       background: rgba(0, 0, 0, 0.45); border: 1px dashed #ff9db8; font-size: 0.85rem; display: none;
+    }
+    .result-actions {
+      display: none;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
     }
     .site-footer {
       width: 100%; max-width: 560px; margin-top: 28px; padding: 14px 10px 4px;
@@ -64,7 +71,10 @@
     <div id="starsInputs"></div>
     <button type="submit" class="btn">توليد اللينك 🔗</button>
     <div class="out-link" id="outLink"></div>
-    <button type="button" class="btn" id="copyBtn" style="display:none;">نسخ اللينك 📋</button>
+    <div class="result-actions" id="resultActions">
+      <button type="button" class="btn" id="copyBtn">نسخ اللينك 📋</button>
+      <a class="btn" id="previewBtn" href="#" target="_blank" rel="noopener">افتح الصفحة جربها 🚀</a>
+    </div>
   </form>
 
   <footer class="site-footer">
@@ -84,7 +94,10 @@
       { title: 'احلي حاجه في يومي', text: 'مهما كان اليوم تقيل، مجرد وجودك بيخليه اخف.' }
     ];
 
+    const partnerNameInput = document.getElementById('partnerName');
+    const requestMsgInput = document.getElementById('requestMsg');
     const starsInputs = document.getElementById('starsInputs');
+
     defaultStars.forEach((s, i) => {
       const card = document.createElement('div');
       card.className = 'star-card';
@@ -97,34 +110,67 @@
       starsInputs.appendChild(card);
     });
 
+    // دالة استبدال أي "بسمله" أو "بسملة" بالاسم الجديد
+    function replaceDefaultName(text, newName) {
+      if (!newName) return text;
+      return text.replace(/بسمل[هة]/g, newName);
+    }
+
+    // تحديث تلقائي لرسالة الطلب والنجوم أثناء كتابة الاسم الجديد
+    let lastAutoName = 'بسمله';
+    partnerNameInput.addEventListener('input', () => {
+      const newName = partnerNameInput.value.trim();
+      if (!newName) return;
+
+      const pattern = new RegExp(`(${lastAutoName}|بسمل[هة])`, 'g');
+      requestMsgInput.value = requestMsgInput.value.replace(pattern, newName);
+
+      document.querySelectorAll('[data-field]').forEach((el) => {
+        el.value = el.value.replace(pattern, newName);
+      });
+
+      lastAutoName = newName;
+    });
+
     function encodePayload(obj) {
       const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(obj))));
       return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     }
 
     const outLink = document.getElementById('outLink');
+    const resultActions = document.getElementById('resultActions');
     const copyBtn = document.getElementById('copyBtn');
+    const previewBtn = document.getElementById('previewBtn');
 
     document.getElementById('customForm').addEventListener('submit', (e) => {
       e.preventDefault();
+      const name = partnerNameInput.value.trim();
       const payload = {
-        name: document.getElementById('partnerName').value.trim(),
-        request: document.getElementById('requestMsg').value.trim(),
+        name,
+        request: replaceDefaultName(requestMsgInput.value.trim(), name),
         memories: defaultStars.map((_, i) => ({
-          title: document.querySelector(`[data-field="title"][data-idx="${i}"]`).value.trim(),
-          text: document.querySelector(`[data-field="text"][data-idx="${i}"]`).value.trim()
+          title: replaceDefaultName(document.querySelector(`[data-field="title"][data-idx="${i}"]`).value.trim(), name),
+          text: replaceDefaultName(document.querySelector(`[data-field="text"][data-idx="${i}"]`).value.trim(), name)
         }))
       };
       const url = new URL('index.html', window.location.href);
       url.searchParams.set('data', encodePayload(payload));
-      outLink.textContent = url.toString();
+      const finalUrl = url.toString();
+
+      outLink.textContent = finalUrl;
       outLink.style.display = 'block';
-      copyBtn.style.display = 'inline-block';
+      previewBtn.href = finalUrl;
+      resultActions.style.display = 'flex';
+      copyBtn.textContent = 'نسخ اللينك 📋';
     });
 
     copyBtn.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(outLink.textContent); copyBtn.textContent = 'تم النسخ ✅'; }
-      catch (_) { copyBtn.textContent = 'انسخ اللينك يدويًا'; }
+      try {
+        await navigator.clipboard.writeText(outLink.textContent);
+        copyBtn.textContent = 'تم النسخ ✅';
+      } catch (_) {
+        copyBtn.textContent = 'انسخ اللينك يدويًا';
+      }
     });
   </script>
 </body>

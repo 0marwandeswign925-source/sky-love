@@ -139,8 +139,17 @@
 
   <script>
     const STORAGE_KEY = 'user_sky_reply';
+    const DATA_STORAGE_KEY = 'sky_custom_data_b64';
+    const nameRegex = /بسمل[هة]/g;
+
     const params = new URLSearchParams(window.location.search);
-    const dataParam = params.get('data') || '';
+    let dataParam = params.get('data') || '';
+    if (dataParam) {
+      try { localStorage.setItem(DATA_STORAGE_KEY, dataParam); } catch (_) {}
+    } else {
+      try { dataParam = localStorage.getItem(DATA_STORAGE_KEY) || ''; } catch (_) {}
+    }
+
     let savedReply = params.get('reply') || '';
     if (!savedReply) {
       try { savedReply = localStorage.getItem(STORAGE_KEY) || ''; } catch (_) {}
@@ -150,12 +159,16 @@
       if (!dataParam) return null;
       try {
         const base64 = dataParam.replace(/-/g, '+').replace(/_/g, '/');
-        return JSON.parse(decodeURIComponent(escape(atob(base64))));
+        const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+        return JSON.parse(decodeURIComponent(escape(atob(padded))));
       } catch (_) { return null; }
     }
 
     const customData = decodeSkyData();
-    const partnerName = (customData && customData.name) ? customData.name : 'بسمله';
+    const partnerName = (customData && typeof customData.name === 'string' && customData.name.trim())
+      ? customData.name.trim()
+      : 'بسمله';
+
     document.getElementById('pageTitle').textContent = `سما باسمنا يا ${partnerName} ✨`;
     document.getElementById('moonName').textContent = partnerName;
 
@@ -201,8 +214,16 @@
     ];
 
     const memories = (customData && Array.isArray(customData.memories) && customData.memories.length === 8)
-      ? defaultMemories.map((m, i) => ({ ...m, title: customData.memories[i].title || m.title, text: customData.memories[i].text || m.text }))
-      : defaultMemories;
+      ? defaultMemories.map((m, i) => ({
+          ...m,
+          title: (customData.memories[i].title || m.title).replace(nameRegex, partnerName),
+          text: (customData.memories[i].text || m.text).replace(nameRegex, partnerName)
+        }))
+      : defaultMemories.map((m) => ({
+          ...m,
+          title: m.title.replace(nameRegex, partnerName),
+          text: m.text.replace(nameRegex, partnerName)
+        }));
 
     const heartPositions = [
       { x: 50, y: 27 }, { x: 26, y: 12 }, { x: 74, y: 12 }, { x: 11, y: 36 },
@@ -215,10 +236,26 @@
       if (visited.size === memories.length) finaleText.classList.add('show');
     }
 
+    function replaceNamesInElement(root, name) {
+      if (!root || !name) return;
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+      let node;
+      while ((node = walker.nextNode())) {
+        const parentTag = node.parentElement && node.parentElement.tagName;
+        if (parentTag === 'SCRIPT' || parentTag === 'STYLE') continue;
+        if (nameRegex.test(node.nodeValue)) {
+          node.nodeValue = node.nodeValue.replace(nameRegex, name);
+        }
+      }
+    }
+
     function showFloatingMemory(tag, title, text) {
       memoryTextBox.style.animation = 'none'; void memoryTextBox.offsetWidth;
       memoryTextBox.style.animation = 'fadeText 0.35s ease';
-      memoryTag.textContent = tag; memoryTitle.textContent = title; memoryBody.textContent = text;
+      memoryTag.textContent = tag.replace(nameRegex, partnerName);
+      memoryTitle.textContent = title.replace(nameRegex, partnerName);
+      memoryBody.textContent = text.replace(nameRegex, partnerName);
+      replaceNamesInElement(memoryTextBox, partnerName);
     }
 
     memories.forEach((m, idx) => {
@@ -240,9 +277,11 @@
       shootingStar.classList.add('shoot');
     }
 
-    const requestMessage = (customData && customData.request)
+    const requestMessageRaw = (customData && customData.request)
       ? customData.request
       : `بصي يا ${partnerName} كل اللي بتمناه انك تحاولي عشاني وتطمني عليا اول باول، لما بنحس ان مجهودنا مش متبادل او ان الطرف التاني مش بيحاول بنفس القدر ده بيخلينا نحس اننا لوحدنا، انا بحاول وببين اهتمامي بيكي ومحتاج احس ان الخطوه دي متبادله عشان اكون مطمن ومرتاح.`;
+
+    const requestMessage = requestMessageRaw.replace(nameRegex, partnerName);
 
     document.getElementById('requestBtn').addEventListener('click', () => {
       triggerShootingStar();
@@ -261,6 +300,31 @@
     });
 
     setTimeout(triggerShootingStar, 500);
+
+    // استبدال شامل وتمرير data للروابط الداخلية
+    if (dataParam && partnerName) {
+      document.title = document.title.replace(nameRegex, partnerName);
+      replaceNamesInElement(document.body, partnerName);
+
+      const observer = new MutationObserver((mutations) => {
+        for (const m of mutations) {
+          if (m.type === 'characterData') {
+            replaceNamesInElement(m.target.parentElement, partnerName);
+          } else if (m.type === 'childList') {
+            m.addedNodes.forEach((n) => replaceNamesInElement(n, partnerName));
+          }
+        }
+      });
+      observer.observe(document.body, { subtree: true, childList: true, characterData: true });
+
+      const encodedData = encodeURIComponent(dataParam);
+      document.querySelectorAll('a[href]').forEach((a) => {
+        const href = a.getAttribute('href');
+        if (!href || href.startsWith('#') || href.startsWith('http') || href.startsWith('mailto:')) return;
+        if (href.includes('data=')) return;
+        a.setAttribute('href', href + (href.includes('?') ? '&' : '?') + 'data=' + encodedData);
+      });
+    }
   </script>
 </body>
 </html>
