@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بدايه حكايتنا ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #27224a 0%, #10132b 60%, #050711 100%);
+      color: #fff5f8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 36px 16px 24px;
+      text-align: center;
+    }
+    .card {
+      margin: auto;
+      max-width: 480px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+    h1 { font-size: 1.9rem; font-weight: 800; text-shadow: 0 0 18px rgba(255, 182, 208, 0.45); }
+    p { font-size: 1.05rem; line-height: 1.9; color: #ffe5ee; }
+    .btn {
+      margin-top: 8px;
+      padding: 12px 26px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-weight: 800;
+      color: #fff5f8;
+      border: 2px dotted #ff9db8;
+      background: rgba(255, 227, 222, 0.14);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .btn:hover { transform: scale(1.04); background: rgba(255, 227, 222, 0.25); }
+    .site-footer {
+      width: 100%;
+      max-width: 520px;
+      margin-top: 28px;
+      padding: 14px 10px 4px;
+      text-align: center;
+      font-size: 0.84rem;
+      color: rgba(255, 220, 231, 0.78);
+      border-top: 1px dashed rgba(255, 200, 222, 0.22);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .footer-cta {
+      color: #ffe3ee;
+      text-decoration: none;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px dashed rgba(255, 157, 184, 0.75);
+      background: rgba(255, 227, 222, 0.1);
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1 id="heroTitle">اهلا بيكي يا بسمله ✨</h1>
+    <p id="heroSub">في حاجات صغيره بتفضل محفوره جوه القلب.. دوسي تحت وابدأي تشوفيها.</p>
+    <a class="btn" id="openLetter" href="letter.html">افتحي الجواب 💌</a>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 م. مروان مصطفي — ENG Web Dev</span>
+    <a class="footer-cta" href="customize.html">اعمل صفحه لنفسك ✨</a>
+  </footer>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const dataParam = params.get('data');
+    let name = 'بسمله';
+    if (dataParam) {
+      try {
+        const b64 = dataParam.replace(/-/g, '+').replace(/_/g, '/');
+        const parsed = JSON.parse(decodeURIComponent(escape(atob(b64))));
+        if (parsed && parsed.name) name = parsed.name;
+      } catch (_) {}
+    }
+    document.getElementById('heroTitle').textContent = `اهلا بيكي يا ${name} ✨`;
+    const letterHref = dataParam ? `letter.html?data=${encodeURIComponent(dataParam)}` : 'letter.html';
+    document.getElementById('openLetter').href = letterHref;
+  </script>
+</body>
+</html>

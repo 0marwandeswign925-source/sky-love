@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>اعمل صفحه لنفسك ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1f2857 0%, #0d1229 58%, #050711 100%);
+      color: #fff5f8;
+      padding: 24px 14px 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .box {
+      width: 100%; max-width: 560px; background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 205, 224, 0.25); border-radius: 20px; padding: 20px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    h1 { font-size: 1.4rem; text-align: center; }
+    label { font-size: 0.9rem; color: #ffdce7; display: block; margin-bottom: 4px; }
+    input, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 12px;
+      border: 1px solid rgba(255, 205, 224, 0.3); background: rgba(5, 7, 17, 0.65); color: #fff;
+    }
+    textarea { min-height: 74px; resize: vertical; }
+    .star-card { padding: 12px; border-radius: 14px; background: rgba(255, 255, 255, 0.05); display: flex; flex-direction: column; gap: 8px; }
+    .btn {
+      padding: 11px 18px; border-radius: 999px; border: 2px dotted #ff9db8;
+      background: rgba(255, 227, 222, 0.16); color: #fff; font-weight: 800; cursor: pointer;
+    }
+    .out-link {
+      word-break: break-all; padding: 10px 12px; border-radius: 12px;
+      background: rgba(0, 0, 0, 0.45); border: 1px dashed #ff9db8; font-size: 0.85rem; display: none;
+    }
+    .site-footer {
+      width: 100%; max-width: 560px; margin-top: 28px; padding: 14px 10px 4px;
+      text-align: center; font-size: 0.84rem; color: rgba(255, 220, 231, 0.78);
+      border-top: 1px dashed rgba(255, 200, 222, 0.22); display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+    .footer-cta {
+      color: #ffe3ee; text-decoration: none; font-weight: 700; padding: 6px 14px;
+      border-radius: 999px; border: 1px dashed rgba(255, 157, 184, 0.75); background: rgba(255, 227, 222, 0.1);
+    }
+  </style>
+</head>
+<body>
+  <form class="box" id="customForm">
+    <h1>ظبط السما وولّد اللينك ✨</h1>
+    <div>
+      <label for="partnerName">اسم حبيبتك</label>
+      <input id="partnerName" type="text" value="بسمله" maxlength="30" required />
+    </div>
+    <div>
+      <label for="requestMsg">رسالة الطلب الصغير</label>
+      <textarea id="requestMsg" maxlength="400">بصي يا بسمله كل اللي بتمناه انك تحاولي عشاني وتطمني عليا اول باول.</textarea>
+    </div>
+    <div id="starsInputs"></div>
+    <button type="submit" class="btn">توليد اللينك 🔗</button>
+    <div class="out-link" id="outLink"></div>
+    <button type="button" class="btn" id="copyBtn" style="display:none;">نسخ اللينك 📋</button>
+  </form>
+
+  <footer class="site-footer">
+    <span>© 2026 م. مروان مصطفي — ENG Web Dev</span>
+    <a class="footer-cta" href="index.html">الرجوع للبدايه 🏠</a>
+  </footer>
+
+  <script>
+    const defaultStars = [
+      { title: 'احلي كلمه اتقالت في البدايه', text: 'دي المع نجمه في السما كلها عشان هي معموله باسمك انتي وبس.' },
+      { title: 'حتي زعلنا ليه طعم تاني', text: 'بنتخانق ونعاند شويه، بس في الاخر ولا واحد فينا بيعرف يطول في الزعل.' },
+      { title: 'اللحظات اللي بتفصلنا من الضحك', text: 'اكتر حاجه بحبها اننا بنقلب اي موقف عادي لهزار وضحك من القلب.' },
+      { title: 'كلام اخر الليل', text: 'الوقت بيعدي واحنا مش حاسين، وكل مره بكتشف ان وجودك مريح اكتر.' },
+      { title: 'مش عايز ده يتغير', text: 'من اول لحظه وانتي مغيرالي شكل الدنيا، ومتمناش ابدا اني ابعد عنك.' },
+      { title: 'لسه في حكايات كتير', text: 'دي مجرد بدايه.. ولسه هنملي السما دي بايام احلي بكتير.' },
+      { title: 'اليوم اللي اتغير فيه كل حاجه', text: 'من ساعتها والاهتمام بقي ليه معني تاني خالص.' },
+      { title: 'احلي حاجه في يومي', text: 'مهما كان اليوم تقيل، مجرد وجودك بيخليه اخف.' }
+    ];
+
+    const starsInputs = document.getElementById('starsInputs');
+    defaultStars.forEach((s, i) => {
+      const card = document.createElement('div');
+      card.className = 'star-card';
+      card.innerHTML = `
+        <label>نجمة ${i + 1} — العنوان</label>
+        <input type="text" data-field="title" data-idx="${i}" value="${s.title}" maxlength="80" required />
+        <label>نجمة ${i + 1} — الرسالة</label>
+        <textarea data-field="text" data-idx="${i}" maxlength="260" required>${s.text}</textarea>
+      `;
+      starsInputs.appendChild(card);
+    });
+
+    function encodePayload(obj) {
+      const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(obj))));
+      return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    const outLink = document.getElementById('outLink');
+    const copyBtn = document.getElementById('copyBtn');
+
+    document.getElementById('customForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const payload = {
+        name: document.getElementById('partnerName').value.trim(),
+        request: document.getElementById('requestMsg').value.trim(),
+        memories: defaultStars.map((_, i) => ({
+          title: document.querySelector(`[data-field="title"][data-idx="${i}"]`).value.trim(),
+          text: document.querySelector(`[data-field="text"][data-idx="${i}"]`).value.trim()
+        }))
+      };
+      const url = new URL('index.html', window.location.href);
+      url.searchParams.set('data', encodePayload(payload));
+      outLink.textContent = url.toString();
+      outLink.style.display = 'block';
+      copyBtn.style.display = 'inline-block';
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(outLink.textContent); copyBtn.textContent = 'تم النسخ ✅'; }
+      catch (_) { copyBtn.textContent = 'انسخ اللينك يدويًا'; }
+    });
+  </script>
+</body>
+</html>

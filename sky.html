@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>السما ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1f2857 0%, #0d1229 58%, #050711 100%);
+      color: #fff5f8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 32px 16px 24px;
+      text-align: center;
+    }
+    .box { margin: auto; max-width: 460px; display: flex; flex-direction: column; gap: 14px; }
+    .btn {
+      padding: 12px 24px; border-radius: 999px; text-decoration: none; font-weight: 800;
+      border: 2px dotted #ff9db8; background: rgba(255, 227, 222, 0.16); color: #fff;
+    }
+    .site-footer {
+      width: 100%; max-width: 520px; margin-top: 28px; padding: 14px 10px 4px;
+      text-align: center; font-size: 0.84rem; color: rgba(255, 220, 231, 0.78);
+      border-top: 1px dashed rgba(255, 200, 222, 0.22); display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+    .footer-cta {
+      color: #ffe3ee; text-decoration: none; font-weight: 700; padding: 6px 14px;
+      border-radius: 999px; border: 1px dashed rgba(255, 157, 184, 0.75); background: rgba(255, 227, 222, 0.1);
+    }
+  </style>
+</head>
+<body>
+  <main class="box">
+    <h1>السما جاهزه 🌟</h1>
+    <p>لو ما اتحولتش تلقائي، دوس تحت.</p>
+    <a class="btn" id="skyLink" href="memories.html">ادخلي للسما</a>
+  </main>
+  <footer class="site-footer">
+    <span>© 2026 م. مروان مصطفي — ENG Web Dev</span>
+    <a class="footer-cta" href="customize.html">اعمل صفحه لنفسك ✨</a>
+  </footer>
+  <script>
+    const q = window.location.search || '';
+    const target = `memories.html${q}`;
+    document.getElementById('skyLink').href = target;
+    window.location.replace(target);
+  </script>
+</body>
+</html>
